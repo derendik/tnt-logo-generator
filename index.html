@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Генератор логотипа ТНТ — 3D Studio</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #181b22;
+    --panel-2: #20242e;
+    --border: #2c3240;
+    --accent: #f4c97a;
+    --accent-dark: #b97d27;
+    --text: #f1f3f7;
+    --muted: #98a2b3;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  /* Sidebar */
+  .sidebar {
+    width: 380px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #fae2b8, #c98f3d);
+    color: #211203;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    box-shadow: 0 4px 14px rgba(244, 201, 122, 0.25);
+  }
+  .brand h1 { font-size: 18px; margin: 0; line-height: 1.1; }
+  .brand p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+
+  .section {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  label {
+    font-size: 12px;
+    color: #d0d5dd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  input[type="text"], select {
+    width: 100%;
+    background: #101218;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    background: #14171e;
+    border: 1px solid var(--border);
+    color: #d5dbe6;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--accent); color: #fff; background: #232834; }
+
+  .colors-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .color-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #12141a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  button.btn-primary {
+    background: linear-gradient(135deg, #fbe2b4, #dca44c);
+    color: #1f1203;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(220, 164, 76, 0.25);
+    transition: transform 0.1s, filter 0.15s;
+  }
+  button.btn-primary:hover { filter: brightness(1.06); }
+  button.btn-primary:active { transform: scale(0.985); }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  button.btn-secondary {
+    background: #232834;
+    color: #e4e8f0;
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button.btn-secondary:hover { background: #2d3342; border-color: #465068; }
+
+  /* Workspace */
+  .workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    position: relative;
+    overflow: auto;
+    background: radial-gradient(circle at 50% 35%, #222633 0%, #0f1115 78%);
+  }
+  .toolbar-top {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+  }
+  .bg-toggle {
+    background: rgba(24, 27, 34, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .bg-toggle.active {
+    color: #1f1203;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .canvas-stage {
+    padding: 26px;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.65);
+    max-width: 100%;
+    overflow: auto;
+    transition: background 0.2s;
+  }
+  .canvas-stage.bg-checker {
+    background-image:
+      linear-gradient(45deg, #1b1e26 25%, transparent 25%),
+      linear-gradient(-45deg, #1b1e26 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1b1e26 75%),
+      linear-gradient(-45deg, transparent 75%, #1b1e26 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    background-color: #13151b;
+  }
+  .canvas-stage.bg-dark { background: #0a0b0e; }
+  .canvas-stage.bg-light { background: #f5f6f8; }
+
+  canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    cursor: pointer;
+    user-select: none;
+  }
+  .hint {
+    position: absolute;
+    bottom: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(16, 18, 24, 0.8);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  @media (max-width: 980px) {
+    body { flex-direction: column; height: auto; overflow: auto; }
+    .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .workspace { min-height: 480px; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-badge">ТНТ</div>
+    <div>
+      <h1>ТНТ 3D Генератор</h1>
+      <p>Аутентичный сатиновый металл и трафаретная сетка</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Текст логотипа</div>
+    <input type="text" id="textInput" value="ТНТ" maxlength="24" placeholder="Введите текст...">
+    <div class="presets">
+      <button class="chip" data-text="ТНТ">ТНТ</button>
+      <button class="chip" data-text="ТНТ HD">ТНТ HD</button>
+      <button class="chip" data-text="ТНТ4">ТНТ4</button>
+      <button class="chip" data-text="ПЯТНИЦА">ПЯТНИЦА</button>
+      <button class="chip" data-text="МОЙ КАНАЛ">МОЙ КАНАЛ</button>
+      <button class="chip" data-text="ТНТ-КОМЕДИ">ТНТ-КОМЕДИ</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Режим и раскраска</div>
+    <label for="modeSelect">Стиль материала</label>
+    <select id="modeSelect">
+      <option value="classic">Классика ТНТ (золото + цветные вырезы)</option>
+      <option value="negative">Негатив (цветные буквы в золотых окнах)</option>
+      <option value="monoGold">Монолитное золото (тёмно-золотые вырезы)</option>
+    </select>
+
+    <label for="paletteSelect">Схема цветов по буквам</label>
+    <select id="paletteSelect">
+      <option value="classic">Классика (Т синий → Н красный → Т синий)</option>
+      <option value="altRed">С красного (Красный → Синий)</option>
+      <option value="allBlue">Все сине-голубые</option>
+      <option value="allRed">Все красные</option>
+      <option value="custom">Ручная (клик по плитке)</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Цвета градиентов</div>
+    <div class="colors-grid">
+      <div class="color-pill">
+        <input type="color" id="blueTop" value="#0047ff">
+        <span>Синий верх</span>
+      </div>
+      <div class="color-pill">
+        <input type="color" id="blueBottom" value="#12f6ff">
+        <span>Голубой низ</span>
+      </div>
+      <div class="color-pill">
+        <input type="color" id="redTop" value="#ff0505">
+        <span>Красный верх</span>
+      </div>
+      <div class="color-pill">
+        <input type="color" id="redBottom" value="#c80000">
+        <span>Красный низ</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Материал и 3D-параметры</div>
+    <label>Зернистость золота <span id="grainVal">16%</span></label>
+    <input type="range" id="grainRange" min="0" max="40" value="16">
+
+    <label>3D-глубина торцов <span id="depthVal">100%</span></label>
+    <input type="range" id="depthRange" min="0" max="160" value="100">
+
+    <label>Зазор между плитками <span id="gapVal">18px</span></label>
+    <input type="range" id="gapRange" min="0" max="42" value="18">
+
+    <label>Скругление углов <span id="radiusVal">13%</span></label>
+    <input type="range" id="radiusRange" min="4" max="24" value="13">
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary" id="downloadBtn">Скачать PNG (прозрачный фон)</button>
+    <div class="btn-row">
+      <button class="btn-secondary" id="downloadDarkBtn">PNG на тёмном</button>
+      <button class="btn-secondary" id="downloadLightBtn">PNG на белом</button>
+    </div>
+    <button class="btn-secondary" id="copyBtn">Скопировать PNG в буфер</button>
+  </div>
+</aside>
+
+<main class="workspace">
+  <div class="toolbar-top">
+    <button class="bg-toggle active" data-bg="bg-checker">Сетка</button>
+    <button class="bg-toggle" data-bg="bg-dark">Тёмный</button>
+    <button class="bg-toggle" data-bg="bg-light">Светлый</button>
+  </div>
+
+  <div class="canvas-stage bg-checker" id="stage">
+    <canvas id="logoCanvas"></canvas>
+  </div>
+  <div class="hint" id="hint">Кликните по любой плитке на логотипе, чтобы переключить её цвет</div>
+</main>
+
+<script>
+(() => {
+  // =========================================================
+  // 1. ГЕОМЕТРИЯ ГЛИФОВ (0..100 сетка, сливаемые блоки)
+  // =========================================================
+  const GLYPHS = {
+    // Кириллица
+    'Т': [[0,0,100,43],[31,43,38,57]],
+    'Н': [[0,0,33,100],[67,0,33,100],[33,33,34,34]],
+    'П': [[0,0,100,30],[0,30,32,70],[68,30,32,70]],
+    'Г': [[0,0,100,30],[0,30,34,70]],
+    'Е': [[0,0,32,100],[32,0,68,26],[32,37,56,26],[32,74,68,26]],
+    'Ё': [[6,0,32,13],[62,0,32,13],[0,16,32,84],[32,16,68,23],[32,44,54,23],[32,74,68,26]],
+    'О': [[0,0,32,100],[68,0,32,100],[32,0,36,28],[32,72,36,28]],
+    'С': [[0,0,34,100],[34,0,66,30],[34,70,66,30]],
+    'Р': [[0,0,33,100],[33,0,67,23],[33,41,67,25],[66,0,34,66]],
+    'В': [[0,0,32,100],[32,0,68,23],[32,38,64,25],[32,75,68,25],[72,0,28,63],[68,38,32,62]],
+    'Б': [[0,0,32,100],[32,0,68,25],[32,39,68,25],[32,75,68,25],[68,39,32,61]],
+    'З': [[0,0,100,25],[26,38,74,24],[0,75,100,25],[68,0,32,100]],
+    'И': [[0,0,32,100],[68,0,32,100],[32,64,24,24],[45,41,24,24],[57,18,23,23]],
+    'Й': [[0,16,32,84],[68,16,32,84],[32,68,24,21],[45,48,24,21],[57,28,23,20],[32,0,36,13]],
+    'К': [[0,0,32,100],[32,37,26,26],[56,0,44,28],[56,72,44,28],[62,24,24,16],[62,60,24,16]],
+    'Л': [[20,0,80,27],[0,27,30,73],[70,0,30,100]],
+    'М': [[0,0,30,100],[70,0,30,100],[30,0,40,22],[30,20,22,26],[48,20,22,26],[35,42,30,30]],
+    'Д': [[22,0,56,24],[0,24,30,42],[70,24,30,42],[0,64,100,23],[0,87,19,13],[81,87,19,13]],
+    'У': [[0,0,33,43],[67,0,33,43],[33,33,34,34],[34,67,32,33]],
+    'Ф': [[37,0,26,100],[0,0,37,24],[0,76,37,24],[0,24,19,52],[81,24,19,52]],
+    'Х': [[0,0,32,27],[68,0,32,27],[0,73,32,27],[68,73,32,27],[34,34,32,32],[26,23,16,15],[58,23,16,15],[26,62,16,15],[58,62,16,15]],
+    'Ц': [[0,0,31,86],[69,0,31,86],[31,68,38,18],[77,84,23,16]],
+    'Ч': [[0,0,32,63],[68,0,32,100],[32,33,36,30]],
+    'Ш': [[0,0,27,100],[36,0,28,100],[73,0,27,100],[0,72,100,28]],
+    'Щ': [[0,0,26,86],[35,0,27,86],[70,0,26,86],[0,68,96,18],[78,84,22,16]],
+    'Ъ': [[0,0,22,25],[18,25,26,75],[44,75,56,25],[44,39,56,24],[72,39,28,61]],
+    'Ы': [[0,0,26,100],[26,38,44,24],[26,75,44,25],[54,38,16,62],[76,0,24,100]],
+    'Ь': [[0,0,32,100],[32,38,68,24],[32,75,68,25],[68,38,32,62]],
+    'Э': [[68,0,32,100],[0,0,68,28],[0,72,68,28],[28,38,40,24]],
+    'Ю': [[0,0,24,100],[24,38,16,24],[40,0,20,100],[80,0,20,100],[60,0,20,27],[60,73,20,27]],
+    'Я': [[68,0,32,100],[0,0,68,24],[0,38,68,24],[0,0,26,62],[28,62,24,38]],
+    // Цифры и латиница
+    '0': [[0,0,32,100],[68,0,32,100],[32,0,36,28],[32,72,36,28]],
+    '1': [[24,0,36,27],[36,27,28,73],[14,73,72,27]],
+    '2': [[0,0,100,27],[68,27,32,23],[0,50,68,24],[0,74,32,26],[32,74,68,26]],
+    '3': [[0,0,100,25],[26,38,74,24],[0,75,100,25],[68,0,32,100]],
+    '4': [[0,0,32,63],[68,0,32,100],[32,33,36,30]],
+    '5': [[0,0,100,25],[0,25,32,48],[32,43,36,24],[68,43,32,32],[32,75,36,25]],
+    '6': [[0,0,32,100],[32,0,68,25],[32,40,36,25],[32,75,68,25],[68,40,32,60]],
+    '7': [[0,0,100,29],[68,29,32,71]],
+    '8': [[0,0,32,100],[68,0,32,100],[32,0,36,25],[32,38,36,24],[32,75,36,25]],
+    '9': [[0,0,32,60],[68,0,32,100],[32,0,36,25],[32,35,36,25],[32,75,36,25]],
+    'A': [[33,0,34,27],[0,27,32,73],[68,27,32,73],[32,36,36,26]],
+    'B': [[0,0,32,100],[32,0,68,23],[32,38,64,25],[32,75,68,25],[72,0,28,63],[68,38,32,62]],
+    'C': [[0,0,34,100],[34,0,66,30],[34,70,66,30]],
+    'D': [[0,0,30,100],[30,0,70,26],[30,74,70,26],[70,0,30,26],[70,74,30,26],[76,26,24,48]],
+    'E': [[0,0,32,100],[32,0,68,26],[32,37,56,26],[32,74,68,26]],
+    'F': [[0,0,32,100],[32,0,68,28],[32,42,56,26]],
+    'H': [[0,0,33,100],[67,0,33,100],[33,33,34,34]],
+    'I': [[34,0,32,100]],
+    'K': [[0,0,32,100],[32,37,26,26],[56,0,44,28],[56,72,44,28],[62,24,24,16],[62,60,24,16]],
+    'L': [[0,0,34,100],[34,73,66,27]],
+    'M': [[0,0,30,100],[70,0,30,100],[30,0,40,22],[30,20,22,26],[48,20,22,26],[35,42,30,30]],
+    'N': [[0,0,32,100],[68,0,32,100],[32,64,24,24],[45,41,24,24],[57,18,23,23]],
+    'O': [[0,0,32,100],[68,0,32,100],[32,0,36,28],[32,72,36,28]],
+    'P': [[0,0,33,100],[33,0,67,23],[33,41,67,25],[66,0,34,66]],
+    'R': [[0,0,32,100],[32,0,66,23],[32,41,64,23],[64,0,36,64],[50,60,50,40]],
+    'S': [[0,0,100,25],[0,38,100,24],[0,75,100,25],[0,0,32,62],[68,38,32,62]],
+    'T': [[0,0,100,43],[31,43,38,57]],
+    'U': [[0,0,32,100],[68,0,32,100],[32,73,36,27]],
+    'V': [[0,0,31,64],[69,0,31,64],[31,60,38,40]],
+    'X': [[0,0,32,27],[68,0,32,27],[0,73,32,27],[68,73,32,27],[34,34,32,32],[26,23,16,15],[58,23,16,15],[26,62,16,15],[58,62,16,15]],
+    'Y': [[0,0,33,43],[67,0,33,43],[33,33,34,34],[34,67,32,33]],
+    'Z': [[0,0,100,26],[26,32,48,28],[0,74,100,26]],
+    ' ': []
+  };
+
+  const FALLBACK = [[0,0,30,100],[0,0,100,26],[0,38,74,24],[0,74,100,26]];
+
+  // =========================================================
+  // 2. DOM И СОСТОЯНИЕ
+  // =========================================================
+  const canvas = document.getElementById('logoCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const textInput = document.getElementById('textInput');
+  const modeSelect = document.getElementById('modeSelect');
+  const paletteSelect = document.getElementById('paletteSelect');
+  const blueTop = document.getElementById('blueTop');
+  const blueBottom = document.getElementById('blueBottom');
+  const redTop = document.getElementById('redTop');
+  const redBottom = document.getElementById('redBottom');
+  const grainRange = document.getElementById('grainRange');
+  const grainVal = document.getElementById('grainVal');
+  const depthRange = document.getElementById('depthRange');
+  const depthVal = document.getElementById('depthVal');
+  const gapRange = document.getElementById('gapRange');
+  const gapVal = document.getElementById('gapVal');
+  const radiusRange = document.getElementById('radiusRange');
+  const radiusVal = document.getElementById('radiusVal');
+
+  // Кастомные цвета плиток (индекс -> 'blue' | 'red' | 'gold' | 'cyan')
+  const customTileColors = {};
+  let lastHitBoxes = [];
+
+  // =========================================================
+  // 3. ПРОЦЕДУРНАЯ ТЕКСТУРА ЗЕРНА ЗОЛОТА
+  // =========================================================
+  const noiseCanvas = document.createElement('canvas');
+  noiseCanvas.width = 180;
+  noiseCanvas.height = 180;
+  const nctx = noiseCanvas.getContext('2d');
+  const nImg = nctx.createImageData(180, 180);
+  for (let i = 0; i < nImg.data.length; i += 4) {
+    const v = 118 + (Math.random() - 0.5) * 95;
+    nImg.data[i] = v;
+    nImg.data[i+1] = v * 0.93;
+    nImg.data[i+2] = v * 0.80;
+    nImg.data[i+3] = 255;
+  }
+  nctx.putImageData(nImg, 0, 0);
+  const grainPattern = ctx.createPattern(noiseCanvas, 'repeat');
+
+  // =========================================================
+  // 4. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+  // =========================================================
+  function roundRectPath(c, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function getGlyphRects(ch) {
+    return GLYPHS[ch.toUpperCase()] || FALLBACK;
+  }
+
+  function resolveTilePalette(index, total) {
+    const mode = paletteSelect.value;
+    if (mode === 'custom') {
+      return customTileColors[index] || (index % 2 === 0 ? 'blue' : 'red');
+    }
+    if (mode === 'allBlue') return 'blue';
+    if (mode === 'allRed') return 'red';
+    if (mode === 'altRed') return index % 2 === 0 ? 'red' : 'blue';
+    // classic: T=blue, H=red, T=blue...
+    return index % 2 === 0 ? 'blue' : 'red';
+  }
+
+  function getGradientPair(type) {
+    if (type === 'red') {
+      return { top: redTop.value, bottom: redBottom.value };
+    }
+    if (type === 'cyan') {
+      return { top: '#00d4ff', bottom: '#00ffb3' };
+    }
+    if (type === 'gold') {
+      return { top: '#b87d32', bottom: '#5e3709' };
+    }
+    return { top: blueTop.value, bottom: blueBottom.value };
+  }
+
+  // =========================================================
+  // 5. РЕНДЕР ОДНОЙ ПЛИТКИ (ВЫСОКОКАЧЕСТВЕННЫЙ 3D BEVEL)
+  // =========================================================
+  function createTileCanvas(ch, tileIndex, totalChars, tileW, tileH, radiusRatio, grainAlpha, depthScale) {
+    const padX = Math.round(tileW * 0.095);
+    const padY = Math.round(tileH * 0.065);
+    const cw = tileW + padX * 2;
+    const chH = tileH + padY * 2;
+
+    const out = document.createElement('canvas');
+    out.width = cw;
+    out.height = chH;
+    const octx = out.getContext('2d');
+
+    const tx = padX;
+    const ty = padY;
+    const tr = tileW * radiusRatio;
+
+    const materialMode = modeSelect.value;
+    const colorType = resolveTilePalette(tileIndex, totalChars);
+    const gradPair = getGradientPair(colorType);
+
+    // --- A. 3D-ТОРЕЦ / БОКОВАЯ СТЕНКА ПОЗАДИ ПЛИТКИ ---
+    const ext = Math.round(tileW * 0.052 * depthScale);
+    if (ext > 0) {
+      // Тёмная опорная подложка слева/снизу
+      octx.save();
+      roundRectPath(octx, tx - ext * 0.45, ty + ext * 0.22, tileW + ext * 1.45, tileH + ext * 0.15, tr + ext * 0.2);
+      const backGrad = octx.createLinearGradient(tx - ext, ty, tx + tileW + ext, ty + tileH);
+      backGrad.addColorStop(0, '#6b3c0a');
+      backGrad.addColorStop(0.5, '#8f5614');
+      backGrad.addColorStop(1, '#4e2904');
+      octx.fillStyle = backGrad;
+      octx.fill();
+      octx.restore();
+
+      // Объёмный цилиндрический торец (золото-бронза с вертикальным бликом)
+      octx.save();
+      roundRectPath(octx, tx - ext * 0.3, ty + ext * 0.08, tileW + ext * 0.9, tileH, tr + ext * 0.15);
+      const sideGrad = octx.createLinearGradient(tx - ext * 0.5, ty, tx + tileW + ext * 0.5, ty);
+      sideGrad.addColorStop(0.00, '#683908');
+      sideGrad.addColorStop(0.12, '#c88f46');
+      sideGrad.addColorStop(0.24, '#7c460d');
+      sideGrad.addColorStop(0.38, '#f3cf97');
+      sideGrad.addColorStop(0.50, '#8e5414');
+      sideGrad.addColorStop(0.66, '#fbe2b6');
+      sideGrad.addColorStop(0.80, '#7d470e');
+      sideGrad.addColorStop(0.92, '#cf974c');
+      sideGrad.addColorStop(1.00, '#5a2f05');
+      octx.fillStyle = sideGrad;
+      octx.fill();
+      octx.restore();
+    }
+
+    // --- B. МАСКА ЗОЛОТОЙ ЛИЦЕВОЙ ПОВЕРХНОСТИ (UNION РЕКТОВ) ---
+    const goldMask = document.createElement('canvas');
+    goldMask.width = cw;
+    goldMask.height = chH;
+    const gmctx = goldMask.getContext('2d');
+
+    const rects = getGlyphRects(ch);
+    gmctx.fillStyle = '#ffffff';
+    gmctx.beginPath();
+    for (const [rx, ry, rw, rh] of rects) {
+      const gx = tx + Math.round((rx / 100) * tileW);
+      const gy = ty + Math.round((ry / 100) * tileH);
+      const gw = Math.round((rw / 100) * tileW);
+      const gh = Math.round((rh / 100) * tileH);
+      // Перекрытие 1px устраняет субпиксельные швы между стыкующимися блоками
+      gmctx.rect(gx - 0.5, gy - 0.5, gw + 1, gh + 1);
+    }
+    gmctx.fill();
+
+    // Обрезаем маску по скруглённому контуру плитки
+    gmctx.globalCompositeOperation = 'destination-in';
+    roundRectPath(gmctx, tx, ty, tileW, tileH, tr);
+    gmctx.fill();
+    gmctx.globalCompositeOperation = 'source-over';
+
+    // --- C. МАСКА ВЫРЕЗОВ (ДОПОЛНЕНИЕ ЗОЛОТА ВНУТРИ ПЛИТКИ) ---
+    const cutMask = document.createElement('canvas');
+    cutMask.width = cw;
+    cutMask.height = chH;
+    const cmctx = cutMask.getContext('2d');
+    cmctx.fillStyle = '#ffffff';
+    roundRectPath(cmctx, tx, ty, tileW, tileH, tr);
+    cmctx.fill();
+    cmctx.globalCompositeOperation = 'destination-out';
+    cmctx.drawImage(goldMask, 0, 0);
+    cmctx.globalCompositeOperation = 'source-over';
+
+    // --- D. БАЗОВЫЙ ЦВЕТНОЙ СЛОЙ (ВЫРЕЗЫ / ФОН ПЛИТКИ) ---
+    const faceCanvas = document.createElement('canvas');
+    faceCanvas.width = cw;
+    faceCanvas.height = chH;
+    const fctx = faceCanvas.getContext('2d');
+
+    fctx.save();
+    roundRectPath(fctx, tx, ty, tileW, tileH, tr);
+    fctx.clip();
+
+    // Вертикальный градиент окна
+    const bgGrad = fctx.createLinearGradient(tx, ty, tx, ty + tileH);
+    bgGrad.addColorStop(0, gradPair.top);
+    bgGrad.addColorStop(0.55, gradPair.top);
+    bgGrad.addColorStop(1, gradPair.bottom);
+    fctx.fillStyle = bgGrad;
+    fctx.fillRect(tx, ty, tileW, tileH);
+
+    // Объёмный блик и внутренняя глубина цветного окна
+    const sheenGrad = fctx.createLinearGradient(tx, ty, tx + tileW * 0.75, ty + tileH);
+    sheenGrad.addColorStop(0, 'rgba(0, 0, 0, 0.16)');
+    sheenGrad.addColorStop(0.28, 'rgba(255, 255, 255, 0.12)');
+    sheenGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.0)');
+    sheenGrad.addColorStop(1, 'rgba(0, 0, 0, 0.22)');
+    fctx.fillStyle = sheenGrad;
+    fctx.fillRect(tx, ty, tileW, tileH);
+
+    // Мягкий горизонтальный блик по центру окна
+    const centerGlow = fctx.createLinearGradient(tx, ty, tx + tileW, ty);
+    centerGlow.addColorStop(0, 'rgba(0,0,0,0.18)');
+    centerGlow.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+    centerGlow.addColorStop(1, 'rgba(0,0,0,0.18)');
+    fctx.fillStyle = centerGlow;
+    fctx.fillRect(tx, ty, tileW, tileH);
+
+    // --- E. ВНУТРЕННИЕ 3D-СТЕНКИ ВЫРЕЗОВ (ГЛУБИНА ЗОЛОТОЙ ПЛИТЫ) ---
+    const wallCanvas = document.createElement('canvas');
+    wallCanvas.width = cw;
+    wallCanvas.height = chH;
+    const wctx = wallCanvas.getContext('2d');
+
+    const wallDepthY = Math.max(5, Math.round(tileH * 0.028 * Math.max(0.4, depthScale)));
+    const wallDepthX = Math.max(3, Math.round(tileW * 0.015 * Math.max(0.4, depthScale)));
+
+    // 1) Тёмно-бронзовая верхняя/левая внутренняя стенка (под верхними и левыми гранями золота)
+    const darkWall = document.createElement('canvas');
+    darkWall.width = cw; darkWall.height = chH;
+    const dwctx = darkWall.getContext('2d');
+    dwctx.drawImage(goldMask, wallDepthX, wallDepthY);
+    dwctx.globalCompositeOperation = 'source-in';
+    const dwGrad = dwctx.createLinearGradient(tx, ty, tx + tileW, ty + tileH);
+    dwGrad.addColorStop(0, '#6b3a08');
+    dwGrad.addColorStop(0.5, '#945a18');
+    dwGrad.addColorStop(1, '#5f3204');
+    dwctx.fillStyle = dwGrad;
+    dwctx.fillRect(0, 0, cw, chH);
+    wctx.drawImage(darkWall, 0, 0);
+
+    // 2) Светло-золотая нижняя/правая стенка (улавливающая свет)
+    const lightWall = document.createElement('canvas');
+    lightWall.width = cw; lightWall.height = chH;
+    const lwctx = lightWall.getContext('2d');
+    lwctx.drawImage(goldMask, -Math.round(wallDepthX * 0.65), -Math.round(wallDepthY * 0.55));
+    lwctx.globalCompositeOperation = 'source-in';
+    lwctx.fillStyle = '#fae3ba';
+    lwctx.fillRect(0, 0, cw, chH);
+    wctx.drawImage(lightWall, 0, 0);
+
+    // 3) Падающая тень (Ambient Occlusion) от стенок на цветное дно окна
+    const aoCanvas = document.createElement('canvas');
+    aoCanvas.width = cw; aoCanvas.height = chH;
+    const aoctx = aoCanvas.getContext('2d');
+    aoctx.drawImage(goldMask, wallDepthX * 2.0, wallDepthY * 1.9);
+    aoctx.globalCompositeOperation = 'source-in';
+    aoctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+    aoctx.fillRect(0, 0, cw, chH);
+    fctx.drawImage(aoCanvas, 0, 0);
+
+    // Применяем стенки и тени строго внутри маски вырезов
+    wctx.globalCompositeOperation = 'destination-in';
+    wctx.drawImage(cutMask, 0, 0);
+    fctx.drawImage(wallCanvas, 0, 0);
+
+    // --- F. ЗОЛОТАЯ ЛИЦЕВАЯ ПОВЕРХНОСТЬ (САТИНОВОЕ ЗОЛОТО + ФАСКИ) ---
+    const goldFace = document.createElement('canvas');
+    goldFace.width = cw; goldFace.height = chH;
+    const gfctx = goldFace.getContext('2d');
+
+    // Основной градиент золота (тёплый персиково-золотой как в референсе)
+    const gMain = gfctx.createLinearGradient(tx, ty, tx + tileW, ty + tileH);
+    gMain.addColorStop(0.00, '#fce5be');
+    gMain.addColorStop(0.28, '#f6d8a7');
+    gMain.addColorStop(0.62, '#e9c287');
+    gMain.addColorStop(1.00, '#d6a35e');
+    gfctx.fillStyle = gMain;
+    gfctx.fillRect(0, 0, cw, chH);
+
+    // Мягкий верхне-левый световой поток
+    const topLight = gfctx.createRadialGradient(
+      tx + tileW * 0.22, ty + tileH * 0.15, tileW * 0.05,
+      tx + tileW * 0.35, ty + tileH * 0.30, tileW * 0.95
+    );
+    topLight.addColorStop(0, 'rgba(255, 250, 232, 0.45)');
+    topLight.addColorStop(0.5, 'rgba(255, 240, 210, 0.08)');
+    topLight.addColorStop(1, 'rgba(120, 70, 10, 0.14)');
+    gfctx.fillStyle = topLight;
+    gfctx.fillRect(0, 0, cw, chH);
+
+    // Текстура сатинового зерна
+    if (grainAlpha > 0) {
+      gfctx.save();
+      gfctx.globalAlpha = grainAlpha;
+      gfctx.globalCompositeOperation = 'overlay';
+      gfctx.fillStyle = grainPattern;
+      gfctx.fillRect(0, 0, cw, chH);
+      gfctx.restore();
+    }
+
+    // Обрезаем заливку по маске золота
+    gfctx.globalCompositeOperation = 'destination-in';
+    gfctx.drawImage(goldMask, 0, 0);
+    gfctx.globalCompositeOperation = 'source-over';
+
+    // --- G. БЕВЕЛИ ЗОЛОТОЙ ПОВЕРХНОСТИ (ЕДИНЫЙ КОНТУР БЕЗ ШВОВ) ---
+    const bevelSize = Math.max(2, Math.round(tileW * 0.011));
+
+    // Верхне-левый яркий кремовый блик
+    const hlMask = document.createElement('canvas');
+    hlMask.width = cw; hlMask.height = chH;
+    const hlctx = hlMask.getContext('2d');
+    hlctx.drawImage(goldMask, 0, 0);
+    hlctx.globalCompositeOperation = 'destination-out';
+    hlctx.drawImage(goldMask, bevelSize, bevelSize);
+    hlctx.globalCompositeOperation = 'source-in';
+    hlctx.fillStyle = '#fff8e8';
+    hlctx.fillRect(0, 0, cw, chH);
+
+    // Нижне-правый бронзовый затенённый скос
+    const shMask = document.createElement('canvas');
+    shMask.width = cw; shMask.height = chH;
+    const shctx = shMask.getContext('2d');
+    shctx.drawImage(goldMask, 0, 0);
+    shctx.globalCompositeOperation = 'destination-out';
+    shctx.drawImage(goldMask, -bevelSize, -bevelSize);
+    shctx.globalCompositeOperation = 'source-in';
+    shctx.fillStyle = 'rgba(138, 81, 16, 0.82)';
+    shctx.fillRect(0, 0, cw, chH);
+
+    // Вторая тонкая внутренняя фаска
+    const innerBevel = document.createElement('canvas');
+    innerBevel.width = cw; innerBevel.height = chH;
+    const ibctx = innerBevel.getContext('2d');
+    ibctx.drawImage(goldMask, 0, 0);
+    ibctx.globalCompositeOperation = 'destination-out';
+    ibctx.drawImage(goldMask, bevelSize * 2.1, bevelSize * 2.1);
+    ibctx.globalCompositeOperation = 'source-in';
+    ibctx.fillStyle = 'rgba(255, 245, 220, 0.35)';
+    ibctx.fillRect(0, 0, cw, chH);
+
+    fctx.drawImage(goldFace, 0, 0);
+    fctx.drawImage(shMask, 0, 0);
+    fctx.drawImage(hlMask, 0, 0);
+    fctx.drawImage(innerBevel, 0, 0);
+
+    // --- H. ВНЕШНИЙ ДВОЙНОЙ КАНТ ПЛИТКИ (БЕЛО-ЗОЛОТОЙ ОБОДОК + БРОНЗОВЫЙ ЖЕЛОБОК) ---
+    // Мягкая внутренняя тень от ободка
+    roundRectPath(fctx, tx + 3, ty + 3, tileW - 6, tileH - 6, Math.max(2, tr - 3));
+    fctx.strokeStyle = 'rgba(90, 48, 5, 0.45)';
+    fctx.lineWidth = 4;
+    fctx.stroke();
+
+    // Внутренний светлый кант
+    roundRectPath(fctx, tx + 5.5, ty + 5.5, tileW - 11, tileH - 11, Math.max(2, tr - 5.5));
+    fctx.strokeStyle = '#fae2b8';
+    fctx.lineWidth = 2.2;
+    fctx.stroke();
+
+    // Средний бронзовый желобок
+    roundRectPath(fctx, tx + 8.5, ty + 8.5, tileW - 17, tileH - 17, Math.max(2, tr - 8.5));
+    fctx.strokeStyle = '#9e651f';
+    fctx.lineWidth = 2.6;
+    fctx.stroke();
+
+    // Внешний яркий кремовый кант
+    roundRectPath(fctx, tx + 2.2, ty + 2.2, tileW - 4.4, tileH - 4.4, Math.max(2, tr - 2.2));
+    fctx.strokeStyle = '#fff5df';
+    fctx.lineWidth = 2.6;
+    fctx.stroke();
+
+    fctx.restore();
+
+    // --- I. НЕГАТИВНЫЙ РЕЖИМ (ИНВЕРСИЯ ЗОЛОТА И ЦВЕТА) ---
+    if (materialMode === 'negative') {
+      // Меняем местами золотую маску и маску вырезов:
+      // плитка становится цветной, а буква — золотой с фаской
+      const neg = document.createElement('canvas');
+      neg.width = cw; neg.height = chH;
+      const ngctx = neg.getContext('2d');
+
+      // Цветной фон всей плитки
+      ngctx.save();
+      roundRectPath(ngctx, tx, ty, tileW, tileH, tr);
+      ngctx.clip();
+      const ngGrad = ngctx.createLinearGradient(tx, ty, tx, ty + tileH);
+      ngGrad.addColorStop(0, gradPair.top);
+      ngGrad.addColorStop(1, gradPair.bottom);
+      ngctx.fillStyle = ngGrad;
+      ngctx.fillRect(tx, ty, tileW, tileH);
+
+      // Внутренние стенки вокруг буквы
+      const ngWall = document.createElement('canvas');
+      ngWall.width = cw; ngWall.height = chH;
+      const nwctx = ngWall.getContext('2d');
+      nwctx.drawImage(goldMask, wallDepthX, wallDepthY);
+      nwctx.globalCompositeOperation = 'source-in';
+      nwctx.fillStyle = '#6e3c08';
+      nwctx.fillRect(0, 0, cw, chH);
+      ngctx.drawImage(ngWall, 0, 0);
+
+      // Золотая буква из goldFace
+      ngctx.drawImage(goldFace, 0, 0);
+
+      // Двойной кант
+      roundRectPath(ngctx, tx + 2.2, ty + 2.2, tileW - 4.4, tileH - 4.4, Math.max(2, tr - 2.2));
+      ngctx.strokeStyle = '#fff5df';
+      ngctx.lineWidth = 2.6;
+      ngctx.stroke();
+
+      roundRectPath(ngctx, tx + 5.5, ty + 5.5, tileW - 11, tileH - 11, Math.max(2, tr - 5.5));
+      ngctx.strokeStyle = '#9e651f';
+      ngctx.lineWidth = 2.4;
+      ngctx.stroke();
+      ngctx.restore();
+
+      octx.drawImage(neg, 0, 0);
+      return { canvas: out, tx, ty, tw: tileW, th: tileH };
+    }
+
+    // --- J. МОНОЛИТНОЕ ЗОЛОТО (ЕСЛИ ВЫБРАН РЕЖИМ MONOGOLD) ---
+    if (materialMode === 'monoGold') {
+      fctx.save();
+      roundRectPath(fctx, tx, ty, tileW, tileH, tr);
+      fctx.clip();
+      const monoGrad = fctx.createLinearGradient(tx, ty, tx, ty + tileH);
+      monoGrad.addColorStop(0, '#b87f34');
+      monoGrad.addColorStop(1, '#6e420d');
+      fctx.fillStyle = monoGrad;
+      fctx.fillRect(tx, ty, tileW, tileH);
+      fctx.drawImage(goldFace, 0, 0);
+      fctx.restore();
+    }
+
+    octx.drawImage(faceCanvas, 0, 0);
+    return { canvas: out, tx, ty, tw: tileW, th: tileH };
+  }
+
+  // =========================================================
+  // 6. ГЛАВНЫЙ РЕНДЕР СЦЕНЫ
+  // =========================================================
+  function renderLogo() {
+    const raw = textInput.value.trim() || 'ТНТ';
+    const chars = [...raw];
+    const gap = parseInt(gapRange.value, 10);
+    const radiusRatio = parseInt(radiusRange.value, 10) / 100;
+    const grainAlpha = parseInt(grainRange.value, 10) / 100;
+    const depthScale = parseInt(depthRange.value, 10) / 100;
+
+    // Разбиваем на строки (до 4 символов в ряд)
+    const maxPerRow = chars.length <= 4 ? chars.length : Math.ceil(chars.length / 2);
+    const rows = [];
+    for (let i = 0; i < chars.length; i += maxPerRow) {
+      rows.push(chars.slice(i, i + maxPerRow));
+    }
+
+    const tileW = 360;
+    const tileH = 384;
+    const padX = Math.round(tileW * 0.095);
+    const padY = Math.round(tileH * 0.065);
+    const cellW = tileW + padX * 2;
+    const cellH = tileH + padY * 2;
+    const rowGap = 16;
+
+    let maxCols = Math.max(...rows.map(r => r.length));
+    const totalW = maxCols * cellW + Math.max(0, maxCols - 1) * gap + 40;
+    const totalH = rows.length * cellH + Math.max(0, rows.length - 1) * rowGap + 40;
+
+    const dpr = 2;
+    canvas.width = Math.round(totalW * dpr);
+    canvas.height = Math.round(totalH * dpr);
+    canvas.style.width = Math.min(Math.round(totalW / 2), 1020) + 'px';
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, totalW, totalH);
+
+    lastHitBoxes = [];
+    let globalIdx = 0;
+
+    rows.forEach((row, rIdx) => {
+      const rowW = row.length * cellW + Math.max(0, row.length - 1) * gap;
+      const startX = (totalW - rowW) / 2;
+      const startY = 20 + rIdx * (cellH + rowGap);
+
+      row.forEach((ch, cIdx) => {
+        const x = startX + cIdx * (cellW + gap);
+        const y = startY;
+
+        if (ch === ' ') {
+          globalIdx++;
+          return;
+        }
+
+        const tile = createTileCanvas(ch, globalIdx, chars.length, tileW, tileH, radiusRatio, grainAlpha, depthScale);
+        ctx.drawImage(tile.canvas, Math.round(x), Math.round(y));
+
+        lastHitBoxes.push({
+          index: globalIdx,
+          x: x + tile.tx,
+          y: y + tile.ty,
+          w: tile.tw,
+          h: tile.th
+        });
+
+        globalIdx++;
+      });
+    });
+  }
+
+  // =========================================================
+  // 7. КЛИК ПО ПЛИТКЕ — ПЕРЕКЛЮЧЕНИЕ ЦВЕТА
+  // =========================================================
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = (canvas.width / 2) / rect.width;
+    const scaleY = (canvas.height / 2) / rect.height;
+    const clickX = (e.clientX - rect.left) * scaleX;
+    const clickY = (e.clientY - rect.top) * scaleY;
+
+    for (const box of lastHitBoxes) {
+      if (clickX >= box.x && clickX <= box.x + box.w && clickY >= box.y && clickY <= box.y + box.h) {
+        const order = ['blue', 'red', 'cyan', 'gold'];
+        const current = customTileColors[box.index] || (box.index % 2 === 0 ? 'blue' : 'red');
+        const next = order[(order.indexOf(current) + 1) % order.length];
+        customTileColors[box.index] = next;
+        paletteSelect.value = 'custom';
+        renderLogo();
+        break;
+      }
+    }
+  });
+
+  // =========================================================
+  // 8. ЭКСПОРТ И КОПИРОВАНИЕ
+  // =========================================================
+  function exportCanvasWithBg(bgColor) {
+    const exp = document.createElement('canvas');
+    exp.width = canvas.width;
+    exp.height = canvas.height;
+    const ectx = exp.getContext('2d');
+    if (bgColor) {
+      ectx.fillStyle = bgColor;
+      ectx.fillRect(0, 0, exp.width, exp.height);
+    }
+    ectx.drawImage(canvas, 0, 0);
+    return exp;
+  }
+
+  function downloadPNG(bgColor) {
+    const exp = exportCanvasWithBg(bgColor);
+    const a = document.createElement('a');
+    const name = (textInput.value.trim() || 'ТНТ').replace(/\s+/g, '_');
+    a.download = `tnt-logo-${name}.png`;
+    a.href = exp.toDataURL('image/png');
+    a.click();
+  }
+
+  async function copyToClipboard() {
+    try {
+      const exp = exportCanvasWithBg(null);
+      exp.toBlob(async (blob) => {
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': blob })
+        ]);
+        const hint = document.getElementById('hint');
+        hint.textContent = 'PNG скопирован в буфер обмена!';
+        setTimeout(() => {
+          hint.textContent = 'Кликните по любой плитке на логотипе, чтобы переключить её цвет';
+        }, 2200);
+      });
+    } catch (err) {
+      alert('Браузер не разрешил копирование в буфер. Используйте кнопку скачивания PNG.');
+    }
+  }
+
+  // =========================================================
+  // 9. ОБРАБОТЧИКИ ИНТЕРФЕЙСА
+  // =========================================================
+  textInput.addEventListener('input', () => {
+    // Сбрасываем кастомные цвета при смене текста
+    for (const k in customTileColors) delete customTileColors[k];
+    renderLogo();
+  });
+  modeSelect.addEventListener('change', renderLogo);
+  paletteSelect.addEventListener('change', renderLogo);
+  blueTop.addEventListener('input', renderLogo);
+  blueBottom.addEventListener('input', renderLogo);
+  redTop.addEventListener('input', renderLogo);
+  redBottom.addEventListener('input', renderLogo);
+
+  grainRange.addEventListener('input', () => {
+    grainVal.textContent = grainRange.value + '%';
+    renderLogo();
+  });
+  depthRange.addEventListener('input', () => {
+    depthVal.textContent = depthRange.value + '%';
+    renderLogo();
+  });
+  gapRange.addEventListener('input', () => {
+    gapVal.textContent = gapRange.value + 'px';
+    renderLogo();
+  });
+  radiusRange.addEventListener('input', () => {
+    radiusVal.textContent = radiusRange.value + '%';
+    renderLogo();
+  });
+
+  document.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      textInput.value = btn.dataset.text;
+      for (const k in customTileColors) delete customTileColors[k];
+      renderLogo();
+    });
+  });
+
+  document.querySelectorAll('.bg-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.bg-toggle').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const stage = document.getElementById('stage');
+      stage.className = 'canvas-stage ' + btn.dataset.bg;
+    });
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', () => downloadPNG(null));
+  document.getElementById('downloadDarkBtn').addEventListener('click', () => downloadPNG('#101218'));
+  document.getElementById('downloadLightBtn').addEventListener('click', () => downloadPNG('#ffffff'));
+  document.getElementById('copyBtn').addEventListener('click', copyToClipboard);
+
+  // Первичный запуск
+  renderLogo();
+})();
+</script>
+</body>
+</html>
